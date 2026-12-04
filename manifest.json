@@ -1,0 +1,16 @@
+{
+  "name": "PantauMoM — Sales MoM Analytics",
+  "short_name": "PantauMoM",
+  "description": "Web app offline-first untuk tracking penjualan dan analisis Month-over-Month (MoM) detail.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f766e'/%3E%3Cpath d='M42 128l34-38 26 22 48-58' stroke='%23ffffff' stroke-width='16' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='150' cy='54' r='13' fill='%23fbbf24'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

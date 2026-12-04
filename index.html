@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PantauMoM — Tracker Penjualan & Analisis Month-over-Month Offline-First</title>
+  <meta name="description" content="Web app gratis offline-first untuk tracking penjualan dengan perbandingan Month-over-Month (MoM) detail: KPI Omzet, Profit, Margin, Order, AOV, pacing harian 1-31, variance driver, breakdown multi-dimensi, Feature Studio, dan arsitektur plugin." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230f766e'/%3E%3Cpath d='M8 24l6-7 5 4 9-11' stroke='%23ffffff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='10' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PantauMoM</span>
+          <span class="brand-tagline">Sales MoM Analytics</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Analitik</div>
+        <button type="button" class="nav-item active" data-view="overview" id="navOverview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+          </svg>
+          <span>Ringkasan MoM</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="breakdown" id="navBreakdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Breakdown Dimensi</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="transactions" id="navTransactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="14" y2="17"></line>
+          </svg>
+          <span>Data Transaksi</span>
+          <span class="nav-badge" id="navTxCount">0</span>
+        </button>
+
+        <div class="nav-section-label">Kustomisasi</div>
+        <button type="button" class="nav-item" data-view="studio" id="navStudio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Feature Studio</span>
+          <span class="nav-badge" id="navStudioCount">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="plugins" id="navPlugins">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v6"></path>
+            <path d="M5 10h14l-1.5 9a2 2 0 0 1-2 1.7H8.5a2 2 0 0 1-2-1.7L5 10z"></path>
+            <path d="M8 6h8"></path>
+          </svg>
+          <span>Plugin &amp; Komisi</span>
+          <span class="nav-badge" id="navPluginCount">1</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="offline-status">
+          <span class="status-dot">Offline-First</span>
+          <span class="mono" id="storageSizeLabel">0 KB</span>
+        </div>
+        <div class="sidebar-actions">
+          <button type="button" class="sidebar-mini-btn" id="themeToggleBtn" title="Ganti Tema Terang/Gelap">
+            <span id="themeToggleText">Mode Gelap</span>
+          </button>
+          <button type="button" class="sidebar-mini-btn" id="openDataModalBtn" title="Impor & Ekspor CSV/JSON">
+            <span>CSV / JSON</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="page-heading">
+            <h1 class="page-title" id="topbarTitle">Ringkasan Performa MoM</h1>
+            <p class="page-subtitle" id="topbarSubtitle">Perbandingan Month-over-Month detail tersimpan lokal di browser Anda</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="period-picker-group" title="Pilih bulan aktif dan bulan pembanding">
+            <select class="period-select" id="activeMonthSelect" aria-label="Bulan Aktif"></select>
+            <span class="period-vs">vs</span>
+            <select class="period-select" id="compareMonthSelect" aria-label="Bulan Pembanding"></select>
+          </div>
+
+          <label class="mtd-toggle" id="mtdToggleLabel" title="Bandingkan tanggal 1 sampai tanggal berjalan secara setara (Apple-to-Apple)">
+            <input type="checkbox" id="mtdToggleInput" />
+            <span id="mtdToggleText">Setara MTD</span>
+          </label>
+
+          <button type="button" class="btn btn-secondary" id="topbarImportExportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Impor/Ekspor</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="openAddTxBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Catat Penjualan</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ==================== VIEW 1: OVERVIEW MoM ==================== -->
+        <section class="view-section active" id="view-overview" aria-label="Ringkasan MoM">
+          <!-- 5 Core KPI Cards -->
+          <div class="kpi-grid" id="coreKpiGrid"></div>
+
+          <!-- Custom KPIs (Feature Studio) + Plugin KPIs -->
+          <div id="extendedKpiWrapper" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">KPI Kustom &amp; Plugin Aktif</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="gotoStudioQuickBtn">Kelola di Feature Studio →</button>
+            </div>
+            <div class="kpi-grid-custom" id="extendedKpiGrid"></div>
+          </div>
+
+          <!-- Auto-Insights Engine -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Insight Otomatis MoM</h2>
+                <p class="card-subtitle">Diagnosis cepat penggerak pertumbuhan, kualitas margin, risiko konsentrasi, dan proyeksi run-rate.</p>
+              </div>
+            </div>
+            <div class="insights-grid" id="autoInsightsGrid"></div>
+          </div>
+
+          <!-- Monthly Trend + MoM % Combo Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Grafik Tren Bulanan &amp; Pertumbuhan MoM %</h2>
+                <p class="card-subtitle">Klik batang bulan mana saja untuk memindahkan fokus analisis periode aktif.</p>
+              </div>
+              <div class="segmented" id="trendMetricToggle">
+                <button type="button" class="segmented-btn active" data-metric="revenue">Omzet</button>
+                <button type="button" class="segmented-btn" data-metric="profit">Profit</button>
+                <button type="button" class="segmented-btn" data-metric="orders">Order</button>
+                <button type="button" class="segmented-btn" data-metric="aov">AOV</button>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-bar);"></span>Nilai Bulanan (Sumbu Kiri)</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--chart-line-mom);"></span>Pertumbuhan MoM % (Sumbu Kanan)</span>
+            </div>
+            <div class="chart-container" id="monthlyTrendChart"></div>
+          </div>
+
+          <!-- Daily Pacing (1-31) & Variance Driver -->
+          <div class="grid-asymmetric">
+            <!-- Daily Pacing 1-31 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Pacing Harian (Tanggal 1–31)</h2>
+                  <p class="card-subtitle" id="pacingSubtitle">Perbandingan akumulasi omzet harian bulan ini vs bulan pembanding.</p>
+                </div>
+                <div class="segmented" id="pacingModeToggle">
+                  <button type="button" class="segmented-btn active" data-mode="cumulative">Kumulatif</button>
+                  <button type="button" class="segmented-btn" data-mode="daily">Harian</button>
+                </div>
+              </div>
+              <div class="pacing-strip" id="pacingSummaryStrip"></div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line" style="background:var(--chart-current);"></span><span id="pacingLegCur">Bulan Ini</span></span>
+                <span class="legend-item"><span class="legend-line dashed" style="color:var(--chart-prev);"></span><span id="pacingLegPrev">Bulan Lalu</span></span>
+                <span class="legend-item" id="pacingLegProjWrap" style="display:none;"><span class="legend-line dashed" style="color:var(--chart-proj);"></span>Proyeksi Run-Rate</span>
+              </div>
+              <div class="chart-container" id="dailyPacingChart"></div>
+            </div>
+
+            <!-- Variance Driver -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Variance Driver MoM</h2>
+                  <p class="card-subtitle">Dekomposisi Volume vs AOV dan kontributor naik/turun terbesar.</p>
+                </div>
+                <div class="segmented" id="driverDimToggle">
+                  <button type="button" class="segmented-btn active" data-dim="product">Produk</button>
+                  <button type="button" class="segmented-btn" data-dim="category">Kategori</button>
+                  <button type="button" class="segmented-btn" data-dim="channel">Channel</button>
+                </div>
+              </div>
+              <div class="pvm-bridge" id="pvmBridgeBox"></div>
+              <div id="varianceDriverChart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MULTI-DIMENSIONAL BREAKDOWN ==================== -->
+        <section class="view-section" id="view-breakdown" aria-label="Breakdown Multi-Dimensi">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Breakdown Perbandingan MoM Multi-Dimensi</h2>
+                <p class="card-subtitle" id="breakdownSubtitle">Bandingkan performa per produk, kategori, channel, mingguan (1–5), PIC sales, atau custom field.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div class="segmented" id="breakdownDimTabs">
+                  <button type="button" class="segmented-btn active" data-dim="product">Produk</button>
+                  <button type="button" class="segmented-btn" data-dim="category">Kategori</button>
+                  <button type="button" class="segmented-btn" data-dim="channel">Channel</button>
+                  <button type="button" class="segmented-btn" data-dim="weekly">Mingguan</button>
+                  <button type="button" class="segmented-btn" data-dim="salesRep">PIC Sales</button>
+                </div>
+                <select class="select" id="breakdownCustomFieldSelect" style="display:none;padding:6px 10px;font-size:0.78rem;" aria-label="Breakdown Custom Field"></select>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="toolbar-filters">
+                <input type="search" class="input" id="breakdownSearchInput" placeholder="Cari item di dimensi ini..." style="min-width:220px;" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportBreakdownCsvBtn">Ekspor Tabel Breakdown CSV</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="breakdownTable">
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="name">Dimensi</th>
+                    <th class="num sortable" data-sort="curRevenue">Omzet Kini</th>
+                    <th class="num sortable" data-sort="prevRevenue">Omzet Lalu</th>
+                    <th class="num sortable" data-sort="deltaRevenue">Selisih MoM</th>
+                    <th class="num sortable" data-sort="momPct">MoM %</th>
+                    <th class="num sortable" data-sort="curProfit">Profit</th>
+                    <th class="num sortable" data-sort="margin">Margin</th>
+                    <th class="num sortable" data-sort="orders">Order</th>
+                    <th class="num sortable" data-sort="aov">AOV</th>
+                    <th class="num sortable" data-sort="share">Porsi</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdownTableBody"></tbody>
+                <tfoot id="breakdownTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: TRANSACTIONS CRUD ==================== -->
+        <section class="view-section" id="view-transactions" aria-label="Data Transaksi">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Buku Transaksi Penjualan</h2>
+                <p class="card-subtitle">Kelola seluruh catatan penjualan secara offline. Perubahan otomatis memperbarui seluruh analisis MoM.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="txExportCsvBtn">Ekspor CSV</button>
+                <button type="button" class="btn btn-primary btn-sm" id="txAddBtn">+ Transaksi Baru</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="toolbar-filters">
+                <input type="search" class="input" id="txSearchInput" placeholder="Cari produk, channel, PIC, catatan..." style="min-width:220px;" />
+                <select class="select" id="txMonthFilter" aria-label="Filter Bulan">
+                  <option value="active">Bulan Aktif Saja</option>
+                  <option value="all">Semua Bulan</option>
+                </select>
+                <select class="select" id="txCategoryFilter" aria-label="Filter Kategori">
+                  <option value="">Semua Kategori</option>
+                </select>
+                <select class="select" id="txChannelFilter" aria-label="Filter Channel">
+                  <option value="">Semua Channel</option>
+                </select>
+              </div>
+              <div class="mono" style="font-size:0.8rem;color:var(--text-secondary);" id="txSummaryBar">0 transaksi</div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Produk &amp; Kategori</th>
+                    <th>Channel</th>
+                    <th>PIC Sales</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Omzet</th>
+                    <th class="num">Profit</th>
+                    <th class="num">Margin</th>
+                    <th id="txCustomColHeader">Field Kustom</th>
+                    <th style="width:90px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: FEATURE STUDIO ==================== -->
+        <section class="view-section" id="view-studio" aria-label="Feature Studio">
+          <div class="grid-2">
+            <!-- Custom Fields Builder -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Custom Fields Transaksi</h2>
+                  <p class="card-subtitle">Tambahkan atribut bisnis Anda sendiri (misal Biaya Iklan, Ongkir, Wilayah, Sumber Promo). Field numerik otomatis bisa dipakai di rumus KPI.</p>
+                </div>
+              </div>
+
+              <form id="customFieldForm" style="background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px;margin-bottom:16px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="cfLabel">Nama Field *</label>
+                    <input class="input" type="text" id="cfLabel" required placeholder="Contoh: Biaya Ongkir" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfType">Tipe Data</label>
+                    <select class="select" id="cfType">
+                      <option value="currency">Mata Uang (Rp)</option>
+                      <option value="number">Angka (Numerik)</option>
+                      <option value="text">Teks Bebas</option>
+                      <option value="select">Pilihan (Dropdown)</option>
+                      <option value="checkbox">Checkbox (Ya/Tidak)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" id="cfOptionsGroup" style="display:none;">
+                    <label class="form-label" for="cfOptions">Opsi Pilihan (pisahkan koma)</label>
+                    <input class="input" type="text" id="cfOptions" placeholder="Opsi A, Opsi B, Opsi C" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfDefault">Nilai Default</label>
+                    <input class="input" type="text" id="cfDefault" placeholder="0 atau kosong" />
+                  </div>
+                  <div class="form-group full" style="flex-direction:row;justify-content:space-between;align-items:center;">
+                    <span class="form-hint">Key otomatis: <code class="mono" id="cfKeyPreview">—</code></span>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Tambah Custom Field</button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="studio-item-list" id="customFieldsList"></div>
+            </div>
+
+            <!-- Custom KPI Formula Builder -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Rumus KPI Kustom (Formula Studio)</h2>
+                  <p class="card-subtitle">Buat metrik MoM Anda sendiri dengan parser matematika aman tanpa kode. Klik token variabel untuk menyisipkan ke rumus.</p>
+                </div>
+              </div>
+
+              <form id="customKpiForm" style="background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px;margin-bottom:16px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="ckName">Nama KPI *</label>
+                    <input class="input" type="text" id="ckName" required placeholder="Contoh: Profit per Order" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ckFormat">Format Tampilan</label>
+                    <select class="select" id="ckFormat">
+                      <option value="currency">Rupiah (Rp)</option>
+                      <option value="percent">Persentase (%)</option>
+                      <option value="decimal">Desimal (2 digit)</option>
+                      <option value="number">Angka Bulat</option>
+                    </select>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="ckFormula">Rumus Ekspresi *</label>
+                    <input class="input mono" type="text" id="ckFormula" required placeholder="Contoh: (profit - sum(biaya_iklan)) / revenue * 100" />
+                    <div class="formula-tokens" id="formulaTokensBar" style="margin-top:6px;"></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ckDirection">Arah Lebih Baik</label>
+                    <select class="select" id="ckDirection">
+                      <option value="higher">Naik lebih baik (Hijau saat +)</option>
+                      <option value="lower">Turun lebih baik (Hijau saat -)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ckDesc">Deskripsi Singkat</label>
+                    <input class="input" type="text" id="ckDesc" placeholder="Penjelasan metrik" />
+                  </div>
+                  <div class="form-group full">
+                    <div class="formula-preview" id="formulaLivePreview">
+                      <span class="text-muted">Ketik rumus di atas untuk uji hitung langsung terhadap periode aktif.</span>
+                    </div>
+                  </div>
+                  <div class="form-group full" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <select class="select" id="formulaPresetSelect" style="font-size:0.78rem;padding:6px 10px;">
+                      <option value="">⚡ Pakai Template Rumus...</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Simpan KPI Kustom</button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="studio-item-list" id="customKpisList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: PLUGIN ARCHITECTURE & COMMISSION ==================== -->
+        <section class="view-section" id="view-plugins" aria-label="Arsitektur Plugin dan Komisi Sales">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Manajer Plugin (PantauPluginAPI)</h2>
+                <p class="card-subtitle">Aktifkan atau nonaktifkan modul ekstensi. Plugin dapat menyuntikkan kartu KPI MoM, insight otomatis, panel UI, dan data ekspor.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="openCustomPluginModalBtn">+ Muat Plugin JS Kustom</button>
+            </div>
+            <div class="grid-2" id="pluginsRegistryGrid"></div>
+          </div>
+
+          <!-- Active Plugin Panels Mount Point (e.g., Sales Commission Plugin) -->
+          <div class="plugin-panel-mount" id="pluginPanelsMount"></div>
+
+          <!-- Plugin Developer SDK Reference -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Dokumentasi Singkat Arsitektur Plugin</h2>
+                <p class="card-subtitle">Siapapun dapat membuat plugin baru hanya dengan satu file JavaScript murni menggunakan <code>PantauMoM.Plugins.register()</code>.</p>
+              </div>
+            </div>
+            <pre class="code-block" id="pluginSdkCode"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT TRANSACTION ==================== -->
+  <div class="modal-backdrop" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="txModalTitle">Catat Transaksi Penjualan</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="txModal" aria-label="Tutup">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txId" />
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="txDate">Tanggal *</label>
+              <input class="input" type="date" id="txDate" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txChannel">Channel Penjualan *</label>
+              <input class="input" type="text" id="txChannel" list="channelSuggestions" required placeholder="Shopee, Tokopedia, Website..." />
+              <datalist id="channelSuggestions"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txProduct">Nama Produk *</label>
+              <input class="input" type="text" id="txProduct" list="productSuggestions" required placeholder="Nama produk / SKU" />
+              <datalist id="productSuggestions"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txCategory">Kategori *</label>
+              <input class="input" type="text" id="txCategory" list="categorySuggestions" required placeholder="Kategori produk" />
+              <datalist id="categorySuggestions"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txQty">Qty (Unit) *</label>
+              <input class="input mono" type="number" id="txQty" min="1" step="1" value="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txUnitPrice">Harga Satuan (Rp) *</label>
+              <input class="input mono" type="number" id="txUnitPrice" min="0" step="500" required placeholder="150000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txDiscount">Total Diskon (Rp)</label>
+              <input class="input mono" type="number" id="txDiscount" min="0" step="500" value="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txRevenue">Omzet Bersih (Rp) *</label>
+              <input class="input mono" type="number" id="txRevenue" min="0" step="500" required />
+              <span class="form-hint">Otomatis: (Qty × Harga) − Diskon</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txCost">Total HPP / Modal (Rp) *</label>
+              <input class="input mono" type="number" id="txCost" min="0" step="500" required placeholder="80000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="txSalesRep">PIC / Sales Rep</label>
+              <input class="input" type="text" id="txSalesRep" list="salesRepSuggestions" placeholder="Nama sales (untuk Plugin Komisi)" />
+              <datalist id="salesRepSuggestions"></datalist>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="txNotes">Catatan</label>
+              <input class="input" type="text" id="txNotes" placeholder="Opsional: nomor invoice, promo, keterangan..." />
+            </div>
+            <hr class="form-divider" id="txCustomFieldsDivider" style="display:none;" />
+            <div class="form-group full" id="txCustomFieldsContainer" style="display:none;gap:12px;"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="txModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT / EXPORT & DATA MANAGER ==================== -->
+  <div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="dataModalTitle">Impor, Ekspor &amp; Manajemen Data Offline</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="dataModal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div style="background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:0.9rem;">Ekspor Data</strong>
+            <p class="form-hint" style="margin:0;">Unduh data transaksi ke CSV (siap buka di Excel/Google Sheets) atau backup penuh seluruh workspace ke JSON.</p>
+            <button type="button" class="btn btn-secondary" id="exportCsvActiveBtn">Ekspor CSV (Bulan Aktif)</button>
+            <button type="button" class="btn btn-secondary" id="exportCsvAllBtn">Ekspor CSV (Semua Bulan)</button>
+            <button type="button" class="btn btn-primary" id="exportJsonFullBtn">Backup Workspace Lengkap (.JSON)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="downloadCsvTemplateBtn">Unduh Contoh Template CSV</button>
+          </div>
+
+          <div style="background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:0.9rem;">Impor Data (CSV / JSON)</strong>
+            <p class="form-hint" style="margin:0;">CSV mendukung header Indonesia/Inggris (tanggal, produk, kategori, channel, qty, omzet, hpp, diskon, sales_rep, serta custom fields).</p>
+            <div class="form-group">
+              <label class="form-label" for="importModeSelect">Mode Impor CSV</label>
+              <select class="select" id="importModeSelect">
+                <option value="merge">Gabungkan ke data yang ada</option>
+                <option value="replace">Ganti seluruh transaksi dengan isi CSV</option>
+              </select>
+            </div>
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+            <button type="button" class="btn btn-secondary" id="triggerImportCsvBtn">Pilih File CSV untuk Diimpor</button>
+            <button type="button" class="btn btn-secondary" id="triggerImportJsonBtn">Restore Backup JSON Lengkap</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border-subtle);padding-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem;">Dataset Demo &amp; Reset Lokal</strong>
+            <div class="form-hint">Semua data tersimpan 100% di <code>localStorage</code> browser Anda tanpa server.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="seedDemoDataBtn">Muat Ulang Data Demo (7 Bulan)</button>
+            <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">Kosongkan Semua Transaksi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM PLUGIN LOADER ==================== -->
+  <div class="modal-backdrop" id="customPluginModal" role="dialog" aria-modal="true" aria-labelledby="customPluginModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="customPluginModalTitle">Pasang Plugin JavaScript Kustom</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="customPluginModal" aria-label="Tutup">✕</button>
+      </div>
+      <form id="customPluginForm">
+        <div class="modal-body">
+          <p class="form-hint" style="margin:0;">Tempel kode plugin yang memanggil <code>PantauMoM.Plugins.register({ ... })</code>. Plugin akan disimpan di <code>localStorage</code> dan otomatis aktif setiap kali PantauMoM dibuka.</p>
+          <div class="form-group">
+            <label class="form-label" for="customPluginCodeInput">Kode Plugin JS</label>
+            <textarea class="textarea mono" id="customPluginCodeInput" rows="13" required style="font-size:0.78rem;line-height:1.5;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="fillPluginSampleBtn">Isi Contoh Target Bulanan</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="customPluginModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Pasang &amp; Aktifkan Plugin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip & Toast Notifications -->
+  <div class="chart-tooltip" id="chartTooltip" role="tooltip"></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Core Scripts (Zero Dependencies, works via HTTPS & file://) -->
+  <script src="js/utils.js"></script>
+  <script src="js/formula-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/plugin-system.js"></script>
+  <script src="plugins/sales-commission.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
